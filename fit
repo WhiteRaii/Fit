@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitQuest — ผจญภัยสู่หุ่นในฝัน</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0d14;
+    --surface: #111520;
+    --card: #161c2e;
+    --border: #1e2a44;
+    --accent: #00e5ff;
+    --accent2: #ff6b35;
+    --accent3: #a855f7;
+    --gold: #ffd700;
+    --green: #22c55e;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --glow: 0 0 20px rgba(0,229,255,0.3);
+    --glow2: 0 0 20px rgba(255,107,53,0.3);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BG Grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,229,255,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: relative; z-index: 10;
+    background: rgba(17,21,32,0.9);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+
+  .logo {
+    font-family: 'Chakra Petch', monospace;
+    font-size: 22px; font-weight: 700;
+    color: var(--accent);
+    text-shadow: var(--glow);
+    letter-spacing: 2px;
+  }
+  .logo span { color: var(--accent2); }
+
+  .header-right {
+    display: flex; align-items: center; gap: 20px;
+  }
+
+  .header-date {
+    font-family: 'Chakra Petch', monospace;
+    font-size: 12px; color: var(--muted);
+  }
+
+  /* MAIN LAYOUT */
+  .app {
+    position: relative; z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 20px 80px;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 20px;
+  }
+
+  /* SIDEBAR */
+  .sidebar { display: flex; flex-direction: column; gap: 16px; }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-title {
+    font-family: 'Chakra Petch', monospace;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title::before {
+    content: '';
+    width: 3px; height: 12px;
+    background: var(--accent);
+    border-radius: 2px;
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  /* PLAYER CARD */
+  .player-card {
+    text-align: center;
+    padding: 24px 20px;
+  }
+
+  .avatar {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    margin: 0 auto 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    box-shadow: 0 0 30px rgba(0,229,255,0.4);
+    position: relative;
+  }
+
+  .level-badge {
+    position: absolute; bottom: -4px; right: -4px;
+    background: var(--gold);
+    color: #000;
+    font-family: 'Chakra Petch', monospace;
+    font-size: 10px; font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(255,215,0,0.5);
+  }
+
+  .player-name {
+    font-family: 'Chakra Petch', monospace;
+    font-size: 18px; font-weight: 700;
+    color: var(--text);
+  }
+
+  .player-title {
+    font-size: 12px; color: var(--accent);
+    margin-top: 4px; margin-bottom: 16px;
+  }
+
+  .xp-bar-wrap { margin-bottom: 8px; }
+  .xp-label {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--muted);
+    margin-bottom: 6px;
+    font-family: 'Chakra Petch', monospace;
+  }
+
+  .xp-bar {
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .xp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    border-radius: 4px;
+    transition: width 0.5s ease;
+    box-shadow: 0 0 10px rgba(0,229,255,0.5);
+  }
+
+  /* POINTS BIG */
+  .points-display {
+    display: flex; flex-direction: column; align-items: center;
+  }
+
+  .points-val {
+    font-family: 'Chakra Petch', monospace;
+    font-size: 48px; font-weight: 700;
+    color: var(--accent);
+    text-shadow: var(--glow);
+    line-height: 1;
+  }
+
+  .points-label {
+    font-size: 12px; color: var(--muted);
+    margin-top: 4px; letter-spacing: 2px;
+  }
+
+  .streak-row {
+    display: flex; align-items: center; justify-content: center;
+    gap: 6px; margin-top: 12px;
+    font-size: 13px; color: var(--accent2);
+    font-family: 'Chakra Petch', monospace;
+  }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; margin-top: 12px;
+  }
+  .stat-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+  }
+  .stat-val {
+    font-family: 'Chakra Petch', monospace;
+    font-size: 18px; font-weight: 700;
+    color: var(--text);
+  }
+  .stat-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  /* MAIN CONTENT */
+  .main-content { display: flex; flex-direction: column; gap: 20px; }
+
+  /* TABS */
+  .tabs {
+    display: flex; gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+  }
+  .tab {
+    flex: 1; padding: 10px;
+    border-radius: 8px;
+    border: none; background: none;
+    color: var(--muted);
+    font-family: 'Chakra Petch', monospace;
+    font-size: 12px; font-weight: 600;
+    letter-spacing: 1px; cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .tab.active {
+    background: var(--card);
+    color: var(--accent);
+    box-shadow: var(--glow);
+    border: 1px solid rgba(0,229,255,0.2);
+  }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  /* TAB PANELS */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ACTIVITY GRID */
+  .activity-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .activity-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.25s;
+    display: flex; align-items: center; gap: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .activity-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 60%, rgba(0,229,255,0.05));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .activity-btn:hover::before { opacity: 1; }
+
+  .activity-btn:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3), var(--glow);
+  }
+
+  .activity-btn:active { transform: translateY(0); }
+
+  .act-icon {
+    width: 52px; height: 52px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  .act-info { flex: 1; text-align: left; }
+  .act-name {
+    font-family: 'Chakra Petch', monospace;
+    font-size: 14px; font-weight: 600;
+    color: var(--text);
+  }
+  .act-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .act-pts {
+    font-family: 'Chakra Petch', monospace;
+    font-size: 20px; font-weight: 700;
+    color: var(--accent);
+    text-shadow: var(--glow);
+    white-space: nowrap;
+  }
+  .act-pts span { font-size: 10px; color: var(--muted); }
+
+  /* Color variants */
+  .act-blue .act-icon { background: rgba(0,229,255,0.12); }
+  .act-orange .act-icon { background: rgba(255,107,53,0.12); }
+  .act-purple .act-icon { background: rgba(168,85,247,0.12); }
+  .act-green .act-icon { background: rgba(34,197,94,0.12); }
+  .act-gold .act-icon { background: rgba(255,215,0,0.12); }
+  .act-pink .act-icon { background: rgba(236,72,153,0.12); }
+
+  /* FOOD LOG */
+  .food-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .food-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative; overflow: hidden;
+  }
+
+  .food-card:hover {
+    border-color: var(--green);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 20px rgba(34,197,94,0.2);
+  }
+
+  .food-name {
+    font-family: 'Chakra Petch', monospace;
+    font-size: 14px; font-weight: 600;
+    color: var(--text);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .food-pts {
+    font-size: 12px; color: var(--green);
+    margin-top: 4px;
+    font-family: 'Chakra Petch', monospace;
+  }
+  .food-pts.negative { color: var(--red); }
+  .food-kcal { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .section-title {
+    font-family: 'Chakra Petch', monospace;
+    font-size: 13px; font-weight: 600;
+    color: var(--text); letter-spacing: 1px;
+  }
+  .section-sub { font-size: 11px; color: var(--muted); }
+
+  /* REWARD SHOP */
+  .reward-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+
+  .reward-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative; overflow: hidden;
+  }
+
+  .reward-card::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,215,0,0.03), transparent);
+    opacity: 0; transition: opacity 0.2s;
+  }
+
+  .reward-card:hover::after { opacity: 1; }
+  .reward-card:hover {
+    border-color: var(--gold);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4), 0 0 20px rgba(255,215,0,0.15);
+  }
+
+  .reward-card.locked {
+    opacity: 0.5; cursor: not-allowed;
+  }
+  .reward-card.locked:hover { transform: none; box-shadow: none; border-color: var(--border); }
+
+  .reward-emoji { font-size: 36px; margin-bottom: 8px; }
+  .reward-name {
+    font-family: 'Chakra Petch', monospace;
+    font-size: 13px; font-weight: 600;
+    color: var(--text);
+  }
+  .reward-cost {
+    margin-top: 10px;
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(255,215,0,0.1);
+    border: 1px solid rgba(255,215,0,0.3);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-family: 'Chakra Petch', monospace;
+    font-size: 13px; font-weight: 700;
+    color: var(--gold);
+  }
+
+  /* LOG */
+  .log-list { display: flex; flex-direction: column; gap: 8px; }
+  .log-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .log-icon { font-size: 20px; }
+  .log-info { flex: 1; }
+  .log-name { font-size: 13px; font-weight: 600; }
+  .log-time { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .log-pts {
+    font-family: 'Chakra Petch', monospace;
+    font-size: 15px; font-weight: 700;
+  }
+  .log-pts.pos { color: var(--green); }
+  .log-pts.neg { color: var(--red); }
+
+  /* TOAST */
+  .toast-container {
+    position: fixed; top: 80px; right: 20px;
+    z-index: 1000;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+
+  .toast {
+    background: var(--card);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 14px 20px;
+    min-width: 280px;
+    box-shadow: var(--glow), 0 10px 30px rgba(0,0,0,0.5);
+    animation: toastIn 0.3s ease;
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .toast.reward {
+    border-color: var(--gold);
+    box-shadow: 0 0 20px rgba(255,215,0,0.3), 0 10px 30px rgba(0,0,0,0.5);
+  }
+
+  .toast.bad {
+    border-color: var(--red);
+    box-shadow: 0 0 20px rgba(239,68,68,0.3), 0 10px 30px rgba(0,0,0,0.5);
+  }
+
+  @keyframes toastIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  @keyframes toastOut {
+    from { transform: translateX(0); opacity: 1; }
+    to { transform: translateX(110%); opacity: 0; }
+  }
+
+  .toast-icon { font-size: 24px; }
+  .toast-body { flex: 1; }
+  .toast-title {
+    font-family: 'Chakra Petch', monospace;
+    font-size: 13px; font-weight: 700;
+    color: var(--accent);
+  }
+  .toast.reward .toast-title { color: var(--gold); }
+  .toast.bad .toast-title { color: var(--red); }
+  .toast-msg { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .toast-pts {
+    font-family: 'Chakra Petch', monospace;
+    font-size: 18px; font-weight: 700;
+    color: var(--accent);
+  }
+  .toast.bad .toast-pts { color: var(--red); }
+
+  /* PULSE ANIMATION */
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(0,229,255,0.3); }
+    50% { box-shadow: 0 0 40px rgba(0,229,255,0.6); }
+  }
+
+  .points-val { animation: pulse 2s infinite; }
+
+  /* WEIGHT TRACKER */
+  .weight-tracker { }
+  .weight-inputs {
+    display: flex; gap: 10px; margin-bottom: 16px;
+  }
+  .weight-inputs input, .weight-inputs select {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .weight-inputs input:focus, .weight-inputs select:focus {
+    border-color: var(--accent);
+  }
+
+  .btn-log {
+    padding: 10px 20px;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    border: none;
+    border-radius: 10px;
+    color: #000;
+    font-family: 'Chakra Petch', monospace;
+    font-size: 12px; font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  .btn-log:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--glow);
+  }
+
+  /* PROGRESS BARS */
+  .goal-progress { margin-top: 8px; }
+  .goal-item {
+    margin-bottom: 14px;
+  }
+  .goal-header {
+    display: flex; justify-content: space-between;
+    font-size: 12px; margin-bottom: 6px;
+  }
+  .goal-name { color: var(--text); }
+  .goal-val { color: var(--accent); font-family: 'Chakra Petch', monospace; }
+  .goal-bar {
+    height: 6px; background: var(--border); border-radius: 3px; overflow: hidden;
+  }
+  .goal-fill {
+    height: 100%; border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+
+  /* CUSTOM ACTIVITY MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    display: none; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    width: 440px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+    animation: modalIn 0.3s ease;
+  }
+
+  @keyframes modalIn {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .modal-title {
+    font-family: 'Chakra Petch', monospace;
+    font-size: 18px; font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+
+  .form-group { margin-bottom: 14px; }
+  .form-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; display: block; }
+  .form-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: var(--accent); }
+
+  .modal-actions {
+    display: flex; gap: 10px; margin-top: 20px;
+  }
+  .btn-cancel {
+    flex: 1; padding: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+    font-family: 'Chakra Petch', monospace;
+    font-size: 12px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-cancel:hover { color: var(--text); border-color: var(--text); }
+
+  /* ACHIEVEMENTS */
+  .achievement-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  }
+  .ach-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+  .ach-item.earned {
+    border-color: rgba(255,215,0,0.4);
+    background: rgba(255,215,0,0.05);
+  }
+  .ach-icon { font-size: 28px; margin-bottom: 6px; }
+  .ach-name { font-size: 11px; color: var(--muted); }
+  .ach-item.earned .ach-name { color: var(--gold); }
+
+  /* REWARD CATEGORY */
+  .reward-cat-header {
+    grid-column: 1 / -1;
+    font-family: 'Chakra Petch', monospace;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--muted);
+    padding: 6px 4px 2px;
+    border-bottom: 1px solid var(--border);
+    margin-top: 8px;
+  }
+  .reward-cat-header:first-child { margin-top: 0; }
+
+  /* LOG DELETE */
+  .log-delete-btn {
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 4px 7px;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .log-delete-btn:hover {
+    background: rgba(239,68,68,0.12);
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  /* LOG FILTER BAR */
+  .log-filter-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; gap: 10px;
+  }
+  .log-date-select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    color: var(--text);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .log-date-select:focus { border-color: var(--accent); }
+
+  /* LOG DATE GROUP HEADER */
+  .log-date-header {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'Chakra Petch', monospace;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--muted);
+    padding: 10px 4px 6px;
+    border-bottom: 1px solid var(--border);
+    margin-top: 6px;
+  }
+  .log-date-header:first-child { margin-top: 0; }
+
+  /* RUN PREVIEW BOX */
+  .run-preview-box {
+    display: grid; grid-template-columns: repeat(3,1fr);
+    gap: 10px; margin-bottom: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .run-stat { text-align: center; }
+  .run-stat-val {
+    display: block;
+    font-family: 'Chakra Petch', monospace;
+    font-size: 22px; font-weight: 700;
+    color: var(--text);
+  }
+  .run-pts-big { color: var(--accent); text-shadow: var(--glow); }
+  .run-stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; display: block; }
+
+  /* DURATION GRID */
+  .duration-grid {
+    display: grid; grid-template-columns: repeat(5,1fr); gap: 8px;
+  }
+  .dur-btn {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .dur-btn:hover { border-color: var(--accent); }
+  .dur-btn.selected {
+    border-color: var(--accent);
+    background: rgba(0,229,255,0.08);
+    box-shadow: var(--glow);
+  }
+  .dur-min {
+    font-family: 'Chakra Petch', monospace;
+    font-size: 20px; font-weight: 700;
+    color: var(--text);
+  }
+  .dur-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .dur-pts { font-family: 'Chakra Petch', monospace; font-size: 11px; color: var(--accent); margin-top: 6px; }
+  .dur-btn.selected .dur-pts { color: var(--accent); font-weight: 700; }
+
+  /* STEPS GRID */
+  .steps-grid {
+    display: grid; grid-template-columns: repeat(2,1fr); gap: 10px;
+  }
+  .step-btn {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .step-btn:hover { border-color: var(--green); }
+  .step-btn.selected {
+    border-color: var(--green);
+    background: rgba(34,197,94,0.08);
+    box-shadow: 0 0 20px rgba(34,197,94,0.2);
+  }
+  .step-num {
+    font-family: 'Chakra Petch', monospace;
+    font-size: 22px; font-weight: 700;
+    color: var(--text);
+  }
+  .step-lbl { font-size: 11px; color: var(--muted); }
+  .step-kcal { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .step-pts { font-family: 'Chakra Petch', monospace; font-size: 14px; font-weight: 700; color: var(--green); margin-top: 6px; }
+  .step-btn.selected .step-pts { color: var(--green); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  @media (max-width: 768px) {
+    .app { grid-template-columns: 1fr; }
+    .reward-grid { grid-template-columns: repeat(2, 1fr); }
+    .activity-grid { grid-template-columns: 1fr; }
+    .food-grid { grid-template-columns: 1fr; }
+    .duration-grid { grid-template-columns: repeat(3,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">FIT<span>QUEST</span></div>
+  <div class="header-right">
+    <div class="header-date" id="headerDate"></div>
+  </div>
+</header>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- Player -->
+    <div class="card player-card">
+      <div class="avatar">
+        💪
+        <div class="level-badge" id="levelBadge">LV 1</div>
+      </div>
+      <div class="player-name">นักรบสุขภาพ</div>
+      <div class="player-title" id="playerTitle">มือใหม่หัดเริ่ม</div>
+      <div class="xp-bar-wrap">
+        <div class="xp-label">
+          <span>XP</span>
+          <span id="xpLabel">0 / 500</span>
+        </div>
+        <div class="xp-bar"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+      </div>
+      <div class="streak-row">🔥 <span id="streakCount">0</span> วันติดต่อกัน</div>
+    </div>
+
+    <!-- Points -->
+    <div class="card">
+      <div class="card-title">⚡ พอยต์สะสม</div>
+      <div class="points-display">
+        <div class="points-val" id="totalPoints">0</div>
+        <div class="points-label">FIT POINTS</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-item">
+          <div class="stat-val" id="todayEarned">0</div>
+          <div class="stat-lbl">ได้วันนี้</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val" id="todaySpent">0</div>
+          <div class="stat-lbl">ใช้ไปแล้ว</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Daily Goals -->
+    <div class="card">
+      <div class="card-title">🎯 เป้าหมายวันนี้</div>
+      <div class="goal-progress">
+        <div class="goal-item">
+          <div class="goal-header">
+            <span class="goal-name">ออกกำลังกาย</span>
+            <span class="goal-val" id="exerciseGoalVal">0/1</span>
+          </div>
+          <div class="goal-bar">
+            <div class="goal-fill" id="exerciseGoalBar" style="width:0%;background:var(--accent)"></div>
+          </div>
+        </div>
+        <div class="goal-item">
+          <div class="goal-header">
+            <span class="goal-name">กินดี (มื้อ)</span>
+            <span class="goal-val" id="mealGoalVal">0/3</span>
+          </div>
+          <div class="goal-bar">
+            <div class="goal-fill" id="mealGoalBar" style="width:0%;background:var(--green)"></div>
+          </div>
+        </div>
+        <div class="goal-item">
+          <div class="goal-header">
+            <span class="goal-name">พอยต์วันนี้</span>
+            <span class="goal-val" id="pointsGoalVal">0/100</span>
+          </div>
+          <div class="goal-bar">
+            <div class="goal-fill" id="pointsGoalBar" style="width:0%;background:var(--accent2)"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Weight tracker -->
+    <div class="card weight-tracker">
+      <div class="card-title">⚖️ บันทึกน้ำหนัก</div>
+      <div class="weight-inputs">
+        <input type="number" id="weightInput" placeholder="กก. เช่น 75.5" step="0.1" min="30" max="200">
+        <button class="btn-log" onclick="logWeight()">บันทึก</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted)" id="weightLog">ยังไม่มีข้อมูล</div>
+    </div>
+
+  </div>
+
+  <!-- MAIN -->
+  <div class="main-content">
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('activities')" id="tab-activities">🏋️ กิจกรรม</button>
+      <button class="tab" onclick="switchTab('food')" id="tab-food">🥗 อาหาร</button>
+      <button class="tab" onclick="switchTab('shop')" id="tab-shop">🛍️ ร้านรางวัล</button>
+      <button class="tab" onclick="switchTab('log')" id="tab-log">📋 ประวัติ</button>
+      <button class="tab" onclick="switchTab('achieve')" id="tab-achieve">🏆 รางวัล</button>
+    </div>
+
+    <!-- ACTIVITIES TAB -->
+    <div id="panel-activities" class="tab-panel active">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <div class="section-title">กิจกรรมออกกำลังกาย</div>
+            <div class="section-sub">กดเพื่อบันทึกและรับพอยต์</div>
+          </div>
+          <button class="btn-log" onclick="openCustomModal()">+ กำหนดเอง</button>
+        </div>
+        <div class="activity-grid">
+          <div class="activity-btn act-orange" onclick="openRunModal()">
+            <div class="act-icon">🏃</div>
+            <div class="act-info">
+              <div class="act-name">วิ่ง</div>
+              <div class="act-desc">Cardio · กรอกเวลา + ระยะทาง</div>
+            </div>
+            <div class="act-pts" id="runPtsPreview">+?<br><span>pts</span></div>
+          </div>
+          <div class="activity-btn act-blue" onclick="openWeightModal()">
+            <div class="act-icon">🏋️</div>
+            <div class="act-info">
+              <div class="act-name">เวทเทรนนิ่ง</div>
+              <div class="act-desc">Strength · เลือกระยะเวลา</div>
+            </div>
+            <div class="act-pts" id="weightTrainPtsPreview">+?<br><span>pts</span></div>
+          </div>
+          <div class="activity-btn act-green" onclick="logActivity('🚴','ปั่นจักรยาน',35,'cardio')">
+            <div class="act-icon">🚴</div>
+            <div class="act-info">
+              <div class="act-name">ปั่นจักรยาน</div>
+              <div class="act-desc">Cardio · ~250 kcal</div>
+            </div>
+            <div class="act-pts">+35<br><span>pts</span></div>
+          </div>
+          <div class="activity-btn act-purple" onclick="logActivity('🧘','โยคะ / Stretch',20,'flexibility')">
+            <div class="act-icon">🧘</div>
+            <div class="act-info">
+              <div class="act-name">โยคะ / Stretch</div>
+              <div class="act-desc">Flexibility · ~150 kcal</div>
+            </div>
+            <div class="act-pts">+20<br><span>pts</span></div>
+          </div>
+          <div class="activity-btn act-blue" onclick="logActivity('🏊','ว่ายน้ำ',45,'cardio')">
+            <div class="act-icon">🏊</div>
+            <div class="act-info">
+              <div class="act-name">ว่ายน้ำ</div>
+              <div class="act-desc">Full body · ~500 kcal</div>
+            </div>
+            <div class="act-pts">+45<br><span>pts</span></div>
+          </div>
+          <div class="activity-btn act-orange" onclick="logActivity('⚽','เล่นกีฬา',40,'sport')">
+            <div class="act-icon">⚽</div>
+            <div class="act-info">
+              <div class="act-name">เล่นกีฬา</div>
+              <div class="act-desc">Sport · ~400 kcal</div>
+            </div>
+            <div class="act-pts">+40<br><span>pts</span></div>
+          </div>
+          <div class="activity-btn act-green" onclick="openStepsModal()">
+            <div class="act-icon">🚶</div>
+            <div class="act-info">
+              <div class="act-name">เดิน / ก้าว</div>
+              <div class="act-desc">Cardio · เลือกจำนวนก้าว</div>
+            </div>
+            <div class="act-pts" id="stepsPtsPreview">+?<br><span>pts</span></div>
+          </div>
+          <div class="activity-btn act-gold" onclick="logActivity('🥊','HIIT / Boxing',60,'strength')">
+            <div class="act-icon">🥊</div>
+            <div class="act-info">
+              <div class="act-name">HIIT / Boxing</div>
+              <div class="act-desc">Intense · ~600 kcal</div>
+            </div>
+            <div class="act-pts">+60<br><span>pts</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOD TAB -->
+    <div id="panel-food" class="tab-panel">
+      <div class="card" style="margin-bottom:16px">
+        <div class="section-header">
+          <div>
+            <div class="section-title">กินดี — รับพอยต์</div>
+            <div class="section-sub">อาหารสุขภาพดี ได้คะแนนเพิ่ม</div>
+          </div>
+        </div>
+        <div class="food-grid">
+          <div class="food-card" onclick="logFood('🥗','สลัดผัก','+15',15)">
+            <div class="food-name">🥗 สลัดผัก</div>
+            <div class="food-pts">+15 pts</div>
+            <div class="food-kcal">~80 kcal · ไฟเบอร์สูง</div>
+          </div>
+          <div class="food-card" onclick="logFood('🍗','อกไก่ต้ม','+20',20)">
+            <div class="food-name">🍗 อกไก่ต้ม</div>
+            <div class="food-pts">+20 pts</div>
+            <div class="food-kcal">~165 kcal · โปรตีนสูง</div>
+          </div>
+          <div class="food-card" onclick="logFood('🐟','ปลานึ่ง','+20',20)">
+            <div class="food-name">🐟 ปลานึ่ง</div>
+            <div class="food-pts">+20 pts</div>
+            <div class="food-kcal">~140 kcal · โอเมก้า 3</div>
+          </div>
+          <div class="food-card" onclick="logFood('🥦','ผักต้ม/นึ่ง','+12',12)">
+            <div class="food-name">🥦 ผักต้ม/นึ่ง</div>
+            <div class="food-pts">+12 pts</div>
+            <div class="food-kcal">~60 kcal · วิตามินสูง</div>
+          </div>
+          <div class="food-card" onclick="logFood('🥚','ไข่ต้ม','+10',10)">
+            <div class="food-name">🥚 ไข่ต้ม</div>
+            <div class="food-pts">+10 pts</div>
+            <div class="food-kcal">~78 kcal · โปรตีนดี</div>
+          </div>
+          <div class="food-card" onclick="logFood('🍙','ข้าวกล้อง','+8',8)">
+            <div class="food-name">🍙 ข้าวกล้อง</div>
+            <div class="food-pts">+8 pts</div>
+            <div class="food-kcal">~215 kcal · คาร์บดี</div>
+          </div>
+          <div class="food-card" onclick="logFood('💧','ดื่มน้ำ 2L','+10',10)">
+            <div class="food-name">💧 ดื่มน้ำ 2L</div>
+            <div class="food-pts">+10 pts</div>
+            <div class="food-kcal">0 kcal · ดีต่อสุขภาพมาก</div>
+          </div>
+          <div class="food-card" onclick="logFood('🥛','นมไขมันต่ำ','+8',8)">
+            <div class="food-name">🥛 นมไขมันต่ำ</div>
+            <div class="food-pts">+8 pts</div>
+            <div class="food-kcal">~90 kcal · แคลเซียม</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <div class="section-title">กินของชอบ — หักพอยต์</div>
+            <div class="section-sub">⚠️ หักสูงกว่าแลกในร้าน — คุ้มกว่าถ้าสะสมแล้วแลก!</div>
+          </div>
+        </div>
+        <div class="food-grid">
+          <div class="food-card" onclick="logFood('🍦','ไอศกรีม (กินเลย)','-120',-120)">
+            <div class="food-name">🍦 ไอศกรีม</div>
+            <div class="food-pts negative">-120 pts</div>
+            <div class="food-kcal">แลกในร้านได้ที่ 90 pts</div>
+          </div>
+          <div class="food-card" onclick="logFood('🍕','พิซซ่า 1 ชิ้น (กินเลย)','-140',-140)">
+            <div class="food-name">🍕 พิซซ่า 1 ชิ้น</div>
+            <div class="food-pts negative">-140 pts</div>
+            <div class="food-kcal">แลกในร้านได้ที่ 100 pts</div>
+          </div>
+          <div class="food-card" onclick="logFood('🧋','ชาไข่มุก (กินเลย)','-140',-140)">
+            <div class="food-name">🧋 ชาไข่มุก</div>
+            <div class="food-pts negative">-140 pts</div>
+            <div class="food-kcal">แลกในร้านได้ที่ 100 pts</div>
+          </div>
+          <div class="food-card" onclick="logFood('🍟','เฟรนช์ฟรายส์ (กินเลย)','-110',-110)">
+            <div class="food-name">🍟 เฟรนช์ฟรายส์</div>
+            <div class="food-pts negative">-110 pts</div>
+            <div class="food-kcal">แลกในร้านได้ที่ 80 pts</div>
+          </div>
+          <div class="food-card" onclick="logFood('🍔','เบอร์เกอร์ (กินเลย)','-160',-160)">
+            <div class="food-name">🍔 เบอร์เกอร์</div>
+            <div class="food-pts negative">-160 pts</div>
+            <div class="food-kcal">แลกในร้านได้ที่ 120 pts</div>
+          </div>
+          <div class="food-card" onclick="logFood('🍫','ช็อกโกแลต (กินเลย)','-100',-100)">
+            <div class="food-name">🍫 ช็อกโกแลต</div>
+            <div class="food-pts negative">-100 pts</div>
+            <div class="food-kcal">แลกในร้านได้ที่ 70 pts</div>
+          </div>
+          <div class="food-card" onclick="logFood('🍰','เค้ก (กินเลย)','-150',-150)">
+            <div class="food-name">🍰 เค้ก</div>
+            <div class="food-pts negative">-150 pts</div>
+            <div class="food-kcal">แลกในร้านได้ที่ 110 pts</div>
+          </div>
+          <div class="food-card" onclick="logFood('🍧','บิงซู (กินเลย)','-180',-180)">
+            <div class="food-name">🍧 บิงซู</div>
+            <div class="food-pts negative">-180 pts</div>
+            <div class="food-kcal">แลกในร้านได้ที่ 130 pts</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHOP TAB -->
+    <div id="panel-shop" class="tab-panel">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <div class="section-title">🛍️ ร้านแลกรางวัล</div>
+            <div class="section-sub">ออกกำลังกายแล้ว แลกของที่อยาก!</div>
+          </div>
+          <div style="font-family:'Chakra Petch',monospace;font-size:13px;color:var(--gold)">💰 <span id="shopPoints">0</span> pts</div>
+        </div>
+        <div class="reward-grid" id="rewardGrid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- LOG TAB -->
+    <div id="panel-log" class="tab-panel">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <div class="section-title">📋 ประวัติกิจกรรม</div>
+            <div class="section-sub">กดปุ่ม ✕ เพื่อลบและคืนพอยต์</div>
+          </div>
+          <button class="btn-log" onclick="clearLog()" style="background:var(--surface);border:1px solid var(--border);color:var(--muted);font-size:11px">ล้างทั้งหมด</button>
+        </div>
+        <div class="log-list" id="logList"></div>
+      </div>
+    </div>
+
+    <!-- ACHIEVEMENTS TAB -->
+    <div id="panel-achieve" class="tab-panel">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <div class="section-title">🏆 ความสำเร็จ</div>
+            <div class="section-sub">สะสมและปลดล็อค</div>
+          </div>
+        </div>
+        <div class="achievement-grid" id="achieveGrid"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- RUN MODAL -->
+<div class="modal-overlay" id="runModal">
+  <div class="modal">
+    <div class="modal-title">🏃 บันทึกการวิ่ง</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">ระยะทาง (กม.)</label>
+        <input class="form-input" id="runDist" type="number" placeholder="เช่น 5.5" step="0.1" min="0.1" oninput="updateRunPreview()">
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">เวลา (นาที)</label>
+        <input class="form-input" id="runTime" type="number" placeholder="เช่น 35" min="1" oninput="updateRunPreview()">
+      </div>
+    </div>
+    <div class="run-preview-box" id="runPreviewBox">
+      <div class="run-stat"><span class="run-stat-val" id="runPace">—</span><span class="run-stat-lbl">นาที/กม.</span></div>
+      <div class="run-stat"><span class="run-stat-val" id="runKcal">—</span><span class="run-stat-lbl">kcal</span></div>
+      <div class="run-stat"><span class="run-stat-val run-pts-big" id="runPtsCalc">—</span><span class="run-stat-lbl">pts</span></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('runModal')">ยกเลิก</button>
+      <button class="btn-log" onclick="submitRun()">บันทึก + รับพอยต์ 🏃</button>
+    </div>
+  </div>
+</div>
+
+<!-- WEIGHT TRAIN MODAL -->
+<div class="modal-overlay" id="weightTrainModal">
+  <div class="modal">
+    <div class="modal-title">🏋️ บันทึกเวทเทรนนิ่ง</div>
+    <label class="form-label" style="margin-bottom:10px;display:block">เลือกระยะเวลา</label>
+    <div class="duration-grid" id="weightDurationGrid">
+      <div class="dur-btn" onclick="selectDuration(this,30,'🏋️','เวทเทรนนิ่ง 30 นาที',35)">
+        <div class="dur-min">30</div><div class="dur-lbl">นาที</div><div class="dur-pts">+35 pts</div>
+      </div>
+      <div class="dur-btn" onclick="selectDuration(this,45,'🏋️','เวทเทรนนิ่ง 45 นาที',50)">
+        <div class="dur-min">45</div><div class="dur-lbl">นาที</div><div class="dur-pts">+50 pts</div>
+      </div>
+      <div class="dur-btn" onclick="selectDuration(this,60,'🏋️','เวทเทรนนิ่ง 60 นาที',65)">
+        <div class="dur-min">60</div><div class="dur-lbl">นาที</div><div class="dur-pts">+65 pts</div>
+      </div>
+      <div class="dur-btn" onclick="selectDuration(this,90,'🏋️','เวทเทรนนิ่ง 90 นาที',90)">
+        <div class="dur-min">90</div><div class="dur-lbl">นาที</div><div class="dur-pts">+90 pts</div>
+      </div>
+      <div class="dur-btn" onclick="selectDuration(this,120,'🏋️','เวทเทรนนิ่ง 2 ชั่วโมง',120)">
+        <div class="dur-min">120</div><div class="dur-lbl">นาที</div><div class="dur-pts">+120 pts</div>
+      </div>
+    </div>
+    <div style="margin-top:14px">
+      <label class="form-label">หรือกำหนดเอง (นาที)</label>
+      <input class="form-input" id="weightCustomMin" type="number" placeholder="เช่น 75" min="1" max="300" oninput="clearDurSelection()" style="margin-top:6px">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('weightTrainModal')">ยกเลิก</button>
+      <button class="btn-log" onclick="submitWeightTrain()">บันทึก + รับพอยต์ 🏋️</button>
+    </div>
+  </div>
+</div>
+
+<!-- STEPS MODAL -->
+<div class="modal-overlay" id="stepsModal">
+  <div class="modal">
+    <div class="modal-title">🚶 บันทึกจำนวนก้าว</div>
+    <label class="form-label" style="margin-bottom:10px;display:block">เลือกจำนวนก้าว</label>
+    <div class="steps-grid">
+      <div class="step-btn" onclick="selectSteps(this,5000,12)">
+        <div class="step-num">5,000</div><div class="step-lbl">ก้าว</div><div class="step-kcal">~100 kcal</div><div class="step-pts">+12 pts</div>
+      </div>
+      <div class="step-btn" onclick="selectSteps(this,10000,25)">
+        <div class="step-num">10,000</div><div class="step-lbl">ก้าว</div><div class="step-kcal">~200 kcal</div><div class="step-pts">+25 pts</div>
+      </div>
+      <div class="step-btn" onclick="selectSteps(this,15000,38)">
+        <div class="step-num">15,000</div><div class="step-lbl">ก้าว</div><div class="step-kcal">~300 kcal</div><div class="step-pts">+38 pts</div>
+      </div>
+      <div class="step-btn" onclick="selectSteps(this,20000,50)">
+        <div class="step-num">20,000</div><div class="step-lbl">ก้าว</div><div class="step-kcal">~400 kcal</div><div class="step-pts">+50 pts</div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('stepsModal')">ยกเลิก</button>
+      <button class="btn-log" onclick="submitSteps()">บันทึก + รับพอยต์ 🚶</button>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOM MODAL -->
+<div class="modal-overlay" id="customModal">
+  <div class="modal">
+    <div class="modal-title">➕ เพิ่มกิจกรรมเอง</div>
+    <div class="form-group">
+      <label class="form-label">ชื่อกิจกรรม</label>
+      <input class="form-input" id="customName" placeholder="เช่น Muay Thai 1 ชั่วโมง">
+    </div>
+    <div class="form-group">
+      <label class="form-label">พอยต์ที่ได้</label>
+      <input class="form-input" id="customPts" type="number" placeholder="เช่น 45" min="1" max="200">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Emoji</label>
+      <input class="form-input" id="customEmoji" placeholder="🏋️" maxlength="2">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeCustomModal()">ยกเลิก</button>
+      <button class="btn-log" onclick="addCustomActivity()">บันทึก + รับพอยต์</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+let state = {
+  points: 0,
+  xp: 0,
+  level: 1,
+  streak: 0,
+  todayEarned: 0,
+  todaySpent: 0,
+  exerciseDone: 0,
+  mealDone: 0,
+  log: [],
+  weights: [],
+  lastLogDate: null,
+  achievements: []
+};
+
+const REWARDS = [
+  { id:'r1',  emoji:'🍪', name:'คุกกี้ 2 ชิ้น',         cost:40,  cat:'ขนม' },
+  { id:'r2',  emoji:'🥐', name:'ครัวซองต์ 1 ชิ้น',       cost:55,  cat:'ขนม' },
+  { id:'r3',  emoji:'🍫', name:'ช็อกโกแลต 1 แท่ง',       cost:70,  cat:'ขนม' },
+  { id:'r4',  emoji:'🍡', name:'ไดฟูกุ 2 ลูก',           cost:80,  cat:'ขนม' },
+  { id:'r5',  emoji:'🍮', name:'พุดดิ้ง / ครีมบรูเล่',   cost:90,  cat:'ขนม' },
+  { id:'r6',  emoji:'🧁', name:'คัพเค้ก 1 ชิ้น',         cost:85,  cat:'ขนม' },
+  { id:'r7',  emoji:'🍰', name:'เค้ก 1 ชิ้น',            cost:110, cat:'ขนม' },
+  { id:'r8',  emoji:'🥧', name:'ทาร์ตไข่ 2 ชิ้น',        cost:75,  cat:'ขนม' },
+  { id:'r9',  emoji:'🍦', name:'ไอศกรีม 1 แก้ว',         cost:90,  cat:'ของหวาน' },
+  { id:'r10', emoji:'🍧', name:'บิงซู 1 ชาม',            cost:130, cat:'ของหวาน' },
+  { id:'r11', emoji:'🧇', name:'วาฟเฟิลไอศกรีม',         cost:120, cat:'ของหวาน' },
+  { id:'r12', emoji:'🍮', name:'โยเกิร์ตพาร์เฟ่',        cost:85,  cat:'ของหวาน' },
+  { id:'r13', emoji:'🧋', name:'ชาไข่มุก 1 แก้ว',        cost:100, cat:'เครื่องดื่ม' },
+  { id:'r14', emoji:'☕', name:'กาแฟ Specialty 1 แก้ว',  cost:70,  cat:'เครื่องดื่ม' },
+  { id:'r15', emoji:'🥤', name:'น้ำผลไม้ปั่น',           cost:60,  cat:'เครื่องดื่ม' },
+  { id:'r16', emoji:'🍺', name:'เบียร์ 1 กระป๋อง',       cost:95,  cat:'เครื่องดื่ม' },
+  { id:'r17', emoji:'🍟', name:'เฟรนช์ฟรายส์ (M)',       cost:80,  cat:'ของกิน' },
+  { id:'r18', emoji:'🍕', name:'พิซซ่า 1 ชิ้น',          cost:100, cat:'ของกิน' },
+  { id:'r19', emoji:'🍔', name:'เบอร์เกอร์',              cost:120, cat:'ของกิน' },
+  { id:'r20', emoji:'🍜', name:'ราเมน 1 ชาม',            cost:110, cat:'ของกิน' },
+  { id:'r21', emoji:'🍣', name:'ซูชิ 10 คำ',             cost:160, cat:'ของกิน' },
+  { id:'r22', emoji:'🦞', name:'ซีฟู้ด / กุ้งมังกร',    cost:300, cat:'ของกิน' },
+  { id:'r23', emoji:'🍣', name:'Omakase (กินเต็มที่!)',  cost:500, cat:'ของกิน' },
+  { id:'r24', emoji:'🎮', name:'เล่นเกม 2 ชั่วโมง',      cost:60,  cat:'กิจกรรม' },
+  { id:'r25', emoji:'🎬', name:'ดูหนัง 1 เรื่อง',        cost:80,  cat:'กิจกรรม' },
+  { id:'r26', emoji:'🛁', name:'แช่น้ำอุ่น / Spa',       cost:200, cat:'กิจกรรม' },
+  { id:'r27', emoji:'🛍️', name:'ช้อปปิ้ง (งบ 500 บ.)',  cost:400, cat:'กิจกรรม' },
+];
+
+const ACHIEVEMENTS_DEF = [
+  { id:'a1', icon:'🔥', name:'เริ่มต้น!', desc:'บันทึกครั้งแรก', cond: s => s.log.length >= 1 },
+  { id:'a2', icon:'💪', name:'นักรบเวท', desc:'เวทเทรนนิ่ง 5 ครั้ง', cond: s => s.log.filter(l=>l.name.includes('เวท')).length >= 5 },
+  { id:'a3', icon:'🏃', name:'นักวิ่ง', desc:'วิ่ง 5 ครั้ง', cond: s => s.log.filter(l=>l.name.includes('วิ่ง')).length >= 5 },
+  { id:'a4', icon:'⭐', name:'100 พอยต์', desc:'สะสม 100 pts', cond: s => s.todayEarned >= 100 },
+  { id:'a5', icon:'🌟', name:'500 พอยต์', desc:'สะสมรวม 500 pts', cond: s => (s.points + s.todaySpent) >= 500 },
+  { id:'a6', icon:'🔥', name:'ชนะ 3 วัน', desc:'Streak 3 วัน', cond: s => s.streak >= 3 },
+  { id:'a7', icon:'💎', name:'เลเวล 5', desc:'ขึ้นเลเวล 5', cond: s => s.level >= 5 },
+  { id:'a8', icon:'🏆', name:'กินดี!', desc:'กินดี 5 ครั้ง', cond: s => s.log.filter(l=>l.pts>0&&l.type==='food').length >= 5 },
+  { id:'a9', icon:'🎯', name:'เป้าวันนี้', desc:'ครบเป้าทุกอย่างวันเดียว', cond: s => s.exerciseDone>=1&&s.mealDone>=3&&s.todayEarned>=100 },
+];
+
+function saveState() { localStorage.setItem('fitquest', JSON.stringify(state)); }
+function loadState() {
+  const s = localStorage.getItem('fitquest');
+  if (s) { try { state = {...state, ...JSON.parse(s)}; } catch(e){} }
+}
+
+// ===== INIT =====
+function init() {
+  loadState();
+  updateDate();
+  renderAll();
+  renderRewards();
+  renderAchievements();
+}
+
+function updateDate() {
+  const d = new Date();
+  const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+  document.getElementById('headerDate').textContent = d.toLocaleDateString('th-TH', opts);
+}
+
+function renderAll() {
+  // Points
+  document.getElementById('totalPoints').textContent = state.points.toLocaleString();
+  document.getElementById('todayEarned').textContent = state.todayEarned;
+  document.getElementById('todaySpent').textContent = state.todaySpent;
+  document.getElementById('shopPoints').textContent = state.points.toLocaleString();
+
+  // XP & Level
+  const xpNeeded = state.level * 500;
+  document.getElementById('levelBadge').textContent = 'LV ' + state.level;
+  document.getElementById('xpLabel').textContent = state.xp + ' / ' + xpNeeded;
+  document.getElementById('xpFill').style.width = Math.min(100, (state.xp / xpNeeded) * 100) + '%';
+
+  // Title
+  const titles = ['มือใหม่หัดเริ่ม','นักรบสุขภาพ','ผู้ท้าชิง','นักกีฬาจริงจัง','นักรบขั้นสูง','ตำนานสุขภาพ'];
+  document.getElementById('playerTitle').textContent = titles[Math.min(state.level-1, titles.length-1)];
+
+  // Streak
+  document.getElementById('streakCount').textContent = state.streak;
+
+  // Goals
+  document.getElementById('exerciseGoalVal').textContent = state.exerciseDone + '/1';
+  document.getElementById('exerciseGoalBar').style.width = Math.min(100, state.exerciseDone * 100) + '%';
+  document.getElementById('mealGoalVal').textContent = state.mealDone + '/3';
+  document.getElementById('mealGoalBar').style.width = Math.min(100, (state.mealDone/3)*100) + '%';
+  document.getElementById('pointsGoalVal').textContent = state.todayEarned + '/100';
+  document.getElementById('pointsGoalBar').style.width = Math.min(100, state.todayEarned) + '%';
+
+  // Log
+  renderLog();
+
+  // Weight
+  renderWeightLog();
+
+  // Achievements
+  checkAchievements();
+}
+
+let logFilterDate = 'all';
+
+function renderLog() {
+  const el = document.getElementById('logList');
+  if (!state.log.length) {
+    el.innerHTML = '<div style="text-align:center;color:var(--muted);padding:30px;font-size:14px">ยังไม่มีกิจกรรม เริ่มบันทึกได้เลย! 🚀</div>';
+    return;
+  }
+
+  // Get unique dates
+  const allDates = [...new Set(state.log.map(l => l.date || 'ไม่ระบุ'))].reverse();
+  const today = new Date().toLocaleDateString('th-TH', {day:'2-digit', month:'short', year:'numeric'});
+
+  // Filter
+  let filtered = [...state.log].reverse();
+  if (logFilterDate !== 'all') filtered = filtered.filter(l => (l.date || 'ไม่ระบุ') === logFilterDate);
+
+  // Build date selector
+  const dateOpts = ['all', ...allDates].map(d => `
+    <option value="${d}" ${logFilterDate===d?'selected':''}>${d==='all'?'📅 ทั้งหมด':d}</option>
+  `).join('');
+
+  // Group by date
+  const groups = {};
+  filtered.forEach(l => {
+    const dk = l.date || 'ไม่ระบุ';
+    if (!groups[dk]) groups[dk] = [];
+    groups[dk].push(l);
+  });
+
+  const groupedHTML = Object.entries(groups).map(([date, items]) => {
+    const dayPts = items.reduce((s,i) => s + (i.pts > 0 ? i.pts : 0), 0);
+    return `
+      <div class="log-date-header">
+        <span>${date === today ? '📍 วันนี้' : date}</span>
+        <span style="color:var(--green);font-family:'Chakra Petch',monospace;font-size:12px">+${dayPts} pts</span>
+      </div>
+      ${items.map(l => `
+        <div class="log-item" id="log-${l.id}">
+          <div class="log-icon">${l.icon}</div>
+          <div class="log-info">
+            <div class="log-name">${l.name}</div>
+            <div class="log-time">${l.time}</div>
+          </div>
+          <div class="log-pts ${l.pts >= 0 ? 'pos' : 'neg'}">${l.pts >= 0 ? '+' : ''}${l.pts}</div>
+          <button class="log-delete-btn" onclick="deleteLog(${l.id})" title="ลบรายการนี้">✕</button>
+        </div>
+      `).join('')}
+    `;
+  }).join('');
+
+  el.innerHTML = `
+    <div class="log-filter-bar">
+      <select class="log-date-select" onchange="logFilterDate=this.value;renderLog()">${dateOpts}</select>
+      <span style="font-size:11px;color:var(--muted)">${filtered.length} รายการ</span>
+    </div>
+    ${groupedHTML}
+  `;
+}
+
+function deleteLog(id) {
+  const idx = state.log.findIndex(l => l.id == id);
+  if (idx === -1) return;
+  const item = state.log[idx];
+  // Reverse the effect on state
+  state.points -= item.pts;
+  if (item.pts > 0) {
+    state.todayEarned = Math.max(0, state.todayEarned - item.pts);
+    state.xp = Math.max(0, state.xp - item.pts);
+    if (item.type === 'cardio' || item.type === 'strength' || item.type === 'sport' || item.type === 'custom' || item.type === 'flexibility') {
+      state.exerciseDone = Math.max(0, state.exerciseDone - 1);
+    }
+    if (item.type === 'food') {
+      state.mealDone = Math.max(0, state.mealDone - 1);
+    }
+  } else {
+    state.todaySpent = Math.max(0, state.todaySpent - Math.abs(item.pts));
+  }
+  state.log.splice(idx, 1);
+  renderAll();
+  renderRewards();
+  saveState();
+  showToast('🗑️ ลบแล้ว', item.name, 'bad', (item.pts > 0 ? '-' : '+') + Math.abs(item.pts) + ' pts คืน');
+}
+
+function renderWeightLog() {
+  const el = document.getElementById('weightLog');
+  if (!state.weights.length) { el.textContent = 'ยังไม่มีข้อมูล'; return; }
+  const last = state.weights[state.weights.length-1];
+  const prev = state.weights.length > 1 ? state.weights[state.weights.length-2] : null;
+  let diff = prev ? (last.w - prev.w).toFixed(1) : null;
+  let icon = diff === null ? '' : diff > 0 ? '📈 +' : '📉 ';
+  el.innerHTML = `<strong style="color:var(--accent)">${last.w} กก.</strong> ${icon}${diff !== null ? diff + ' กก.' : ''} <span style="color:var(--muted)">${last.date}</span>`;
+}
+
+function renderRewards() {
+  const grid = document.getElementById('rewardGrid');
+  const cats = [...new Set(REWARDS.map(r => r.cat))];
+  grid.innerHTML = cats.map(cat => {
+    const items = REWARDS.filter(r => r.cat === cat);
+    return `
+      <div class="reward-cat-header">${cat}</div>
+      ${items.map(r => `
+        <div class="reward-card ${state.points < r.cost ? 'locked' : ''}" onclick="redeemReward('${r.id}','${r.emoji}','${r.name}',${r.cost})">
+          <div class="reward-emoji">${r.emoji}</div>
+          <div class="reward-name">${r.name}</div>
+          <div class="reward-cost">💰 ${r.cost}</div>
+        </div>
+      `).join('')}
+    `;
+  }).join('');
+}
+
+function renderAchievements() {
+  const grid = document.getElementById('achieveGrid');
+  grid.innerHTML = ACHIEVEMENTS_DEF.map(a => {
+    const earned = state.achievements.includes(a.id);
+    return `<div class="ach-item ${earned ? 'earned' : ''}">
+      <div class="ach-icon">${earned ? a.icon : '🔒'}</div>
+      <div class="ach-name">${a.name}</div>
+    </div>`;
+  }).join('');
+}
+
+function checkAchievements() {
+  ACHIEVEMENTS_DEF.forEach(a => {
+    if (!state.achievements.includes(a.id) && a.cond(state)) {
+      state.achievements.push(a.id);
+      showToast('🏆 ปลดล็อคสำเร็จ!', `"${a.name}" — ${a.icon}`, 'reward', '');
+      saveState();
+      renderAchievements();
+    }
+  });
+}
+
+// ===== ACTIONS =====
+function logActivity(icon, name, pts, type) {
+  state.points += pts;
+  state.xp += pts;
+  state.todayEarned += pts;
+  state.exerciseDone += 1;
+  addLog(icon, name, pts, type);
+  checkLevelUp();
+  renderAll();
+  renderRewards();
+  saveState();
+  showToast('⚡ บันทึกแล้ว!', name, 'earn', '+' + pts + ' pts');
+}
+
+function logFood(icon, name, ptsStr, pts) {
+  if (pts < 0 && state.points + pts < 0) {
+    showToast('❌ พอยต์ไม่พอ!', 'ต้องออกกำลังกายก่อนนะ!', 'bad', '');
+    return;
+  }
+  state.points += pts;
+  state.xp += Math.max(0, pts);
+  if (pts > 0) {
+    state.todayEarned += pts;
+    state.mealDone += 1;
+  } else {
+    state.todaySpent += Math.abs(pts);
+  }
+  addLog(icon, name, pts, 'food');
+  checkLevelUp();
+  renderAll();
+  renderRewards();
+  saveState();
+  if (pts > 0) showToast('🥗 กินดีมาก!', name, 'earn', '+' + pts + ' pts');
+  else showToast('😋 อยากกิน!', name + ' หักแล้ว', 'bad', pts + ' pts');
+}
+
+function redeemReward(id, emoji, name, cost) {
+  if (state.points < cost) {
+    showToast('❌ พอยต์ไม่พอ!', 'ต้องออกกำลังกายเพิ่มก่อน!', 'bad', '');
+    return;
+  }
+  state.points -= cost;
+  state.todaySpent += cost;
+  addLog(emoji, 'แลก: ' + name, -cost, 'reward');
+  renderAll();
+  renderRewards();
+  saveState();
+  showToast('🎉 สนุกได้เลย!', 'แลก ' + emoji + ' ' + name, 'reward', '-' + cost + ' pts');
+}
+
+function logWeight() {
+  const input = document.getElementById('weightInput');
+  const w = parseFloat(input.value);
+  if (!w || w < 30 || w > 200) { return; }
+  const date = new Date().toLocaleDateString('th-TH');
+  state.weights.push({ w, date });
+  if (state.weights.length > 30) state.weights = state.weights.slice(-30);
+  input.value = '';
+  renderAll();
+  saveState();
+  showToast('⚖️ บันทึกน้ำหนัก', w + ' กก. เรียบร้อย!', 'earn', '+5 pts bonus');
+  state.points += 5; state.todayEarned += 5;
+  renderAll(); renderRewards();
+}
+
+function addLog(icon, name, pts, type) {
+  const now = new Date();
+  const time = now.toLocaleTimeString('th-TH', {hour:'2-digit', minute:'2-digit'});
+  const date = now.toLocaleDateString('th-TH', {day:'2-digit', month:'short', year:'numeric'});
+  const id = Date.now() + Math.random();
+  state.log.push({ id, icon, name, pts, time, date, type });
+  if (state.log.length > 500) state.log = state.log.slice(-500);
+}
+
+function checkLevelUp() {
+  const xpNeeded = state.level * 500;
+  if (state.xp >= xpNeeded) {
+    state.xp -= xpNeeded;
+    state.level += 1;
+    showToast('🌟 LEVEL UP!', 'ขึ้นเป็น Level ' + state.level + '!', 'reward', '');
+  }
+}
+
+function clearLog() {
+  if (!confirm('ล้างประวัติวันนี้?')) return;
+  state.log = [];
+  state.todayEarned = 0;
+  state.todaySpent = 0;
+  state.exerciseDone = 0;
+  state.mealDone = 0;
+  renderAll();
+  saveState();
+}
+
+// ===== TOAST =====
+function showToast(title, msg, type, pts) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type === 'reward' ? 'reward' : type === 'bad' ? 'bad' : ''}`;
+  toast.innerHTML = `
+    <div class="toast-icon">${type==='reward'?'🎉':type==='bad'?'😤':'⚡'}</div>
+    <div class="toast-body">
+      <div class="toast-title">${title}</div>
+      <div class="toast-msg">${msg}</div>
+    </div>
+    ${pts ? `<div class="toast-pts">${pts}</div>` : ''}
+  `;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.animation = 'toastOut 0.3s ease forwards';
+    setTimeout(() => toast.remove(), 300);
+  }, 2500);
+}
+
+// ===== TABS =====
+function switchTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+// ===== MODAL HELPERS =====
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+// Close on overlay click for all modals
+document.addEventListener('click', function(e) {
+  ['runModal','weightTrainModal','stepsModal','customModal'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && e.target === el) el.classList.remove('open');
+  });
+});
+
+// ===== RUN MODAL =====
+function openRunModal() {
+  document.getElementById('runDist').value = '';
+  document.getElementById('runTime').value = '';
+  document.getElementById('runPace').textContent = '—';
+  document.getElementById('runKcal').textContent = '—';
+  document.getElementById('runPtsCalc').textContent = '—';
+  openModal('runModal');
+}
+
+function updateRunPreview() {
+  const dist = parseFloat(document.getElementById('runDist').value);
+  const mins = parseFloat(document.getElementById('runTime').value);
+  if (!dist || !mins) {
+    document.getElementById('runPace').textContent = '—';
+    document.getElementById('runKcal').textContent = '—';
+    document.getElementById('runPtsCalc').textContent = '—';
+    return;
+  }
+  const pace = (mins / dist).toFixed(2);
+  const kcal = Math.round(dist * 60); // ~60 kcal/km estimate
+  // Points: base 5 per km + bonus for speed (pace < 6 min/km = faster)
+  const paceBonus = Math.max(0, Math.round((6 - parseFloat(pace)) * 3));
+  const pts = Math.max(5, Math.round(dist * 8) + Math.round(mins * 0.3) + paceBonus);
+  document.getElementById('runPace').textContent = pace;
+  document.getElementById('runKcal').textContent = kcal;
+  document.getElementById('runPtsCalc').textContent = '+' + pts;
+}
+
+function submitRun() {
+  const dist = parseFloat(document.getElementById('runDist').value);
+  const mins = parseFloat(document.getElementById('runTime').value);
+  if (!dist || !mins || dist <= 0 || mins <= 0) {
+    showToast('❌ กรุณากรอก', 'ระยะทางและเวลาให้ครบ', 'bad', '');
+    return;
+  }
+  const pace = (mins / dist).toFixed(1);
+  const paceBonus = Math.max(0, Math.round((6 - parseFloat(pace)) * 3));
+  const pts = Math.max(5, Math.round(dist * 8) + Math.round(mins * 0.3) + paceBonus);
+  const name = `วิ่ง ${dist} กม. · ${mins} นาที (${pace} น./กม.)`;
+  closeModal('runModal');
+  logActivity('🏃', name, pts, 'cardio');
+  document.getElementById('runPtsPreview').innerHTML = `+${pts}<br><span>pts</span>`;
+}
+
+// ===== WEIGHT TRAIN MODAL =====
+let selectedDur = null;
+let selectedDurName = '';
+let selectedDurPts = 0;
+
+function openWeightModal() {
+  selectedDur = null; selectedDurName = ''; selectedDurPts = 0;
+  document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('weightCustomMin').value = '';
+  openModal('weightTrainModal');
+}
+
+function selectDuration(el, mins, icon, name, pts) {
+  document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('weightCustomMin').value = '';
+  selectedDur = mins; selectedDurName = name; selectedDurPts = pts;
+}
+
+function clearDurSelection() {
+  document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('selected'));
+  selectedDur = null;
+}
+
+function submitWeightTrain() {
+  let mins = selectedDur;
+  let name = selectedDurName;
+  let pts = selectedDurPts;
+  const custom = parseInt(document.getElementById('weightCustomMin').value);
+  if (!mins && custom) {
+    mins = custom;
+    pts = Math.max(10, Math.round(custom * 0.9));
+    name = `เวทเทรนนิ่ง ${custom} นาที`;
+  }
+  if (!mins) {
+    showToast('❌ กรุณาเลือก', 'ระยะเวลาก่อนบันทึก', 'bad', '');
+    return;
+  }
+  closeModal('weightTrainModal');
+  logActivity('🏋️', name, pts, 'strength');
+  document.getElementById('weightTrainPtsPreview').innerHTML = `+${pts}<br><span>pts</span>`;
+}
+
+// ===== STEPS MODAL =====
+let selectedStepsVal = 0;
+let selectedStepsPts = 0;
+
+function openStepsModal() {
+  selectedStepsVal = 0; selectedStepsPts = 0;
+  document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('selected'));
+  openModal('stepsModal');
+}
+
+function selectSteps(el, steps, pts) {
+  document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedStepsVal = steps; selectedStepsPts = pts;
+}
+
+function submitSteps() {
+  if (!selectedStepsVal) {
+    showToast('❌ กรุณาเลือก', 'จำนวนก้าวก่อนบันทึก', 'bad', '');
+    return;
+  }
+  const name = `เดิน ${selectedStepsVal.toLocaleString()} ก้าว`;
+  closeModal('stepsModal');
+  logActivity('🚶', name, selectedStepsPts, 'cardio');
+  document.getElementById('stepsPtsPreview').innerHTML = `+${selectedStepsPts}<br><span>pts</span>`;
+}
+
+// ===== CUSTOM MODAL =====
+function openCustomModal() { openModal('customModal'); }
+function closeCustomModal() { closeModal('customModal'); }
+function addCustomActivity() {
+  const name = document.getElementById('customName').value.trim();
+  const pts = parseInt(document.getElementById('customPts').value);
+  const emoji = document.getElementById('customEmoji').value || '⚡';
+  if (!name || !pts || pts < 1) { alert('กรุณากรอกข้อมูลให้ครบ'); return; }
+  closeCustomModal();
+  logActivity(emoji, name, pts, 'custom');
+  document.getElementById('customName').value = '';
+  document.getElementById('customPts').value = '';
+  document.getElementById('customEmoji').value = '';
+}
+
+// (overlay click handled globally above)
+
+// ===== START =====
+init();
+</script>
+</body>
+</html>
